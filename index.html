@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1000亿分之一 · 离线版</title>
+<meta name="description" content="一个抽卡小游戏：从一千亿人里抽到独一无二的自己。单文件离线可玩，含连开、自制人物、存档导出。">
+<style>
+:root{--ink:#2b2440;--sub:#6b6280;--line:rgba(90,70,140,.22);--paper:#fffdf8;--accent:#3a2d6c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(170deg,#241a3f,#3a2d6c 55%,#543a86);color:#f6f1e6;
+  font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:28px 18px 40px}
+.wrap{width:100%;max-width:480px;text-align:center}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:1px}
+.sub{color:#cbbfe4;font-size:13.5px;margin:0 0 26px}
+.big{display:block;text-decoration:none;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:600;
+  margin:0 0 12px;transition:transform .12s ease;border:1px solid transparent}
+.big:active{transform:scale(.985)}
+.big.main{background:#ffd76e;color:#2b2440;box-shadow:0 12px 26px rgba(0,0,0,.26)}
+.big.alt{background:rgba(255,255,255,.08);color:#f6f1e6;border-color:rgba(255,255,255,.24)}
+.big span{display:block;font-size:11.5px;font-weight:400;opacity:.75;margin-top:3px}
+.pts{list-style:none;padding:0;margin:22px 0 0;text-align:left;font-size:12.5px;color:#d9d0ef}
+.pts li{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+.pts li:last-child{border-bottom:0}
+.pts b{color:#ffd76e;font-weight:600}
+.foot{margin-top:26px;font-size:11px;line-height:1.75;color:#a99cc9}
+.foot a{color:#cbbfe4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>1000亿分之一</h1>
+  <p class="sub">从一千亿人里，抽到独一无二的自己</p>
+
+  <a class="big main" href="./game.html">开始游戏<span>单文件离线可玩，不用注册</span></a>
+  <a class="big alt" href="./workshop.html">自制人物工坊<span>捏一个自己的角色，导进图鉴</span></a>
+
+  <ul class="pts">
+    <li><b>连开</b>：一次开 5 / 10 / 全部，结果按稀有度排好</li>
+    <li><b>省手</b>：空格开包、跳过动画、一键全领、抽空自动补包</li>
+    <li><b>自制人物</b>：姓名、出身、六维、天赋、愿望都能自己写</li>
+    <li><b>存档</b>：导出文件或同步链接，电脑手机带着走</li>
+  </ul>
+
+  <p class="foot">
+    原作《1000亿分之一》为 <a href="https://www.100bcards.com/" target="_blank" rel="noopener">100bcards.com</a> 的免费网页小游戏，
+    本页是在其基础上做的离线增强版，代码经二次修改，免费分享、不含任何付费与联网功能。<br>
+    如原作者认为不妥，请联系删除。
+  </p>
+</div>
+</body>
+</html>
