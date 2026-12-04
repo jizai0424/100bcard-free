@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自制人物工坊 · 1000亿分之一</title>
+<style>
+:root{--ink:#2b2440;--sub:#6b6280;--line:rgba(90,70,140,.22);--paper:#fffdf8;--accent:#3a2d6c;--accent2:#7b5ea7}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f4f0e8;color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:14px 12px 40px}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:18px;margin:4px 0 6px}
+.lead{color:var(--sub);font-size:12.5px;margin:0 0 14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 8px 22px rgba(60,40,90,.07)}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--accent)}
+label.f{display:block;margin:10px 0 0;font-size:12.5px;color:var(--sub)}
+input[type=text],input[type=number],select{width:100%;margin-top:5px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.stat{margin-top:10px}
+.stat .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub)}
+.stat input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--accent2)}
+.talent{display:flex;gap:6px;margin-top:8px}
+.talent select{flex:2}.talent select.lv{flex:0 0 78px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fdfbf6;color:var(--ink);padding:9px 12px}
+button:active{transform:scale(.99)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:#fff}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btns button{flex:1;min-width:110px}
+.msg{min-height:18px;margin:10px 0 0;font-size:12px;color:#3a8a52}
+.msg.err{color:#b23a48}
+
+/* ===== 卡面预览 ===== */
+#preview{padding:0;background:transparent}
+.pv{background:#f7efdc;border:6px solid #efe1c4;border-radius:12px;box-shadow:0 10px 26px rgba(60,40,90,.16);overflow:hidden;position:relative}
+.pv:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(120,90,40,.06) 1px,transparent 1px);background-size:5px 5px;pointer-events:none}
+.pv-portrait{height:112px;background:linear-gradient(150deg,#cfd8e6,#aab9d2 60%,#8fa3c4);position:relative;display:flex;align-items:center;justify-content:center}
+.pv-portrait .face{width:56px;height:56px;border-radius:10px;background:#5b4a3a;box-shadow:inset 0 -14px 0 rgba(0,0,0,.12)}
+.pv-portrait .meta{position:absolute;left:8px;bottom:5px;font-size:10px;color:#3b3320;background:rgba(255,255,255,.55);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace}
+.pv-portrait .hintline{position:absolute;right:8px;bottom:5px;font-size:10px;color:rgba(35,30,20,.55)}
+.pv-body{padding:10px 11px 11px;position:relative}
+.pv-name{display:flex;align-items:baseline;gap:6px}
+.pv-name .g{font-size:20px;font-weight:800;color:#b8792a;letter-spacing:1px}
+.pv-name .n{font-size:19px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-name .s{font-size:18px;font-weight:700;color:#e2a33a}
+.pv-origin{font-size:11.5px;line-height:1.5;color:#4a3f2c;margin:4px 0 0}
+.pv-wish{font-size:11px;line-height:1.45;color:#6b5330;margin:6px 0 0;padding-left:2px}
+.pv-wish b{font-weight:600;color:#8a6b3a;margin-right:2px}
+.pv-life{display:flex;justify-content:space-between;font-size:10.5px;color:#6b5c40;margin:8px 0 0;border-top:1px dashed rgba(120,90,40,.3);padding-top:6px}
+.pv-life b{display:block;font-size:12.5px;color:#3a2f1e;font-weight:600}
+.pv-radar{display:block;margin:6px auto 0}
+.pv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;font-size:11px;color:#6b5c40;margin-top:2px}
+.pv-stats span{display:flex;justify-content:space-between;border-bottom:1px dotted rgba(120,90,40,.22);padding:1px 0}
+.pv-stats b{color:#3a2f1e;font-weight:700}
+.pv-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pv-tags .t{font-size:10.5px;padding:2px 7px;border-radius:4px;color:#fff;background:#7b5ea7}
+.pv-tags .t.l4{background:linear-gradient(90deg,#e0a038,#b8792a)}
+.pv-tags .t.l3{background:#c07bd0}
+.pv-tags .t.l2{background:#7b8fd0}
+.pv-tags .t.l1{background:#8b8b8b}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:flex;align-items:center;gap:8px}
+.item .info{flex:1;min-width:0}
+.item .info b{display:block;font-size:13.5px}
+.item .info span{font-size:11.5px;color:var(--sub)}
+.item button{padding:6px 9px;font-size:12px;min-width:0}
+textarea{width:100%;min-height:76px;margin-top:8px;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);resize:vertical}
+.empty{color:var(--sub);font-size:12.5px;text-align:center;padding:10px 0}
+.foot{color:var(--sub);font-size:11.5px;line-height:1.6;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>自制人物工坊</h1>
+  <p class="lead">给《1000亿分之一》捏人。捏好后复制代码，进游戏「存档同步 → 自制人物」粘贴导入，就能在图鉴里收藏这张卡。</p>
+
+  <div class="card">
+    <h2>① 人设</h2>
+    <div class="row">
+      <div><label class="f">姓名</label><input type="text" id="nm" maxlength="12" placeholder="比如：阿七"></div>
+      <div style="flex:0 0 96px"><label class="f">性别</label>
+        <select id="sex"><option value="0">男</option><option value="1">女</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label class="f">职业</label><input type="text" id="role" maxlength="10" placeholder="比如：说书人"></div>
+      <div style="flex:0 0 96px"><label class="f">寿命（岁）</label><input type="number" id="life" min="1" max="120" value="78"></div>
+      <div style="flex:0 0 96px"><label class="f">卡面年龄</label><input type="number" id="age" min="0" max="120" value="30"></div>
+    </div>
+
+    <label class="f" style="margin-top:14px">出身（会印在卡面上）</label>
+    <div class="row">
+      <div><label class="f" style="margin-top:0">地名</label><input type="text" id="place" maxlength="12" placeholder="上海 / 长安 / 伦敦"></div>
+      <div><label class="f" style="margin-top:0">时代</label><input type="text" id="era" maxlength="12" placeholder="90年代 / 民国 / 三国"></div>
+      <div style="flex:0 0 104px"><label class="f" style="margin-top:0">出生年</label><input type="number" id="birth" value="1996"></div>
+    </div>
+
+    <label class="f">此时的愿望（会印在卡面上，留空则不显示）</label>
+    <input type="text" id="wish" maxlength="30" placeholder="想攒够钱去南方看看">
+
+    <div id="stats"></div>
+
+    <label class="f" style="margin-top:14px">天赋（最多 3 个，等级越高越强）</label>
+    <div class="talent"><select id="t0"></select><select class="lv" id="l0"></select></div>
+    <div class="talent"><select id="t1"></select><select class="lv" id="l1"></select></div>
+    <div class="talent"><select id="t2"></select><select class="lv" id="l2"></select></div>
+
+    <div class="btns">
+      <button type="button" class="primary" id="make">生成这张卡</button>
+      <button type="button" class="ghost" id="random">随机一版</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>② 卡面预览</h2>
+    <div id="preview"></div>
+    <p class="foot">预览是示意：真正的卡面、像素头像和编号在游戏里导入后生成，稀有度固定 UR。</p>
+  </div>
+
+  <div class="card">
+    <h2>③ 我捏的人物</h2>
+    <div class="list" id="list"></div>
+    <div class="btns">
+      <button type="button" id="copyAll">复制全部代码</button>
+      <button type="button" id="dl">下载 JSON</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>④ 导入（比如从另一台设备带来）</h2>
+    <textarea id="imp" placeholder="把代码粘贴到这里"></textarea>
+    <div class="btns">
+      <button type="button" id="impBtn">导入粘贴内容</button>
+      <button type="button" id="impFile">选择文件</button>
+      <input type="file" id="file" accept=".json,.txt,application/json" hidden>
+    </div>
+    <p class="msg" id="msg2"></p>
+  </div>
+</div>
+
+<script>
+const TALENTS = ["耐力","爆发力","身体协调","反应速度","手眼协调","空间推理","数量直觉","情景记忆","语言习得","音高辨识","节奏感","图案辨识","情绪感知","创意联想","嗅觉辨别","味觉辨别","触觉分辨","色彩辨别","方向感","专注力","手指灵活","听觉定位","视觉搜索","运动模仿","握力","平衡感","耐寒","耐渴","愈合力","夜视","敏锐听力","投掷准度","弹跳力","水性","耐痛","消化力","手稳","晨间精力","心算","逻辑推理","抽象思维","类比能力","好奇心","工作记忆","长期记忆","面孔记忆","名字记忆","数字记忆","时间感","估距","估重","预判","谋略","规律学习","语法感","口音模仿","词汇量","想象力","审美力","色彩记忆","形状记忆","空间记忆","音色辨别","和声感","耐心","毅力","冷静","胆量","乐观","幽默感","同理心","说服力","口才","领导力","合作性","感染力","自律","好胜心","适应力","抗压力","细心","条理性","厨艺","食物保存","发酵","烘焙","植物辨识","追踪","垂钓","野外寻水","生火","耕作","灌溉","畜牧","园艺","动物训练","制盐","制器","雕刻","皮革加工","编织","缝纫","染色","制陶","纺织","刺绣","纺纱","金属加工","首饰制作","玻璃工艺","锻造","造纸","装裱","印刷","木工","造船","划船","野外搭建","辨路","攀登","游泳","营造","道路施工","航海","导航","驾驭","制图","歌唱","舞蹈","讲故事","打击乐","绘画","装饰设计","乐器演奏","作曲","诗歌","书法","写作","导演","翻译","照护","护理","修补","教学","协商","纠纷调解","物资管理","交易","仓储","会计","算术","几何","历法","天文观测","文献整理","草药辨识","实验设计","测量","机械维修","摄影","交通调度","电路维修","驾驶","录音","剪辑","飞行","影像诊断","编程","数据分析","电子设计","建模","游戏设计","石器制作","抄写","帆船操控","皮甲制作","弓术","摔跤","武术","活字排版","蒸汽机操作","新闻采访","平面设计","电影表演","电影摄影","汽车维修","供应链管理","广播主持","工业设计","飞行导航","运动训练","足球","拳击","篮球","乒乓球","质量管理","自动化","软件架构","计算机图形","芯片设计","数字音频","产品设计","用户研究","网页开发","网络管理","数字绘画","信息安全","交互设计","数字特效","电子竞技","短片制作","网络运营","数据可视化","移动开发","无人机操控","云平台运维","短视频创作","直播主持","机器学习","增强现实"];
+const STAT_NAMES = ['体质','智力','幸福','名气','相貌','运气'];
+const DEFAULT_STATS = [120,120,120,120,120,120];
+const PLACES = ['上海','北京','广州','成都','西安','杭州','苏州','香港','台北','东京','京都','首尔','伦敦','巴黎','柏林','罗马','纽约','旧金山','开罗','伊斯坦布尔','长安','洛阳','汴京','金陵'];
+const ERAS = ['90年代','80年代','民国','清末','明代','宋代','唐代','汉代','先秦','现代','近未来'];
+const LS = 'bc100CustomPeople';
+
+const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u = s => { s = String(s).replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); };
+const byId = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+let people = load();
+let editing = null;
+
+function load(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS) || '[]');
+    return Array.isArray(raw) ? raw.filter(p => p && p.name) : [];
+  } catch(e){ return []; }
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(people)); }catch(e){} }
+
+/* ---------- 表单 ---------- */
+function buildStats(){
+  byId('stats').innerHTML = STAT_NAMES.map((n,i)=>`
+    <div class="stat">
+      <div class="top"><span>${n}</span><span id="sv${i}">${DEFAULT_STATS[i]}</span></div>
+      <input type="range" id="s${i}" min="0" max="240" step="1" value="${DEFAULT_STATS[i]}">
+    </div>`).join('');
+  STAT_NAMES.forEach((n,i)=>{
+    byId('s'+i).addEventListener('input',()=>{ byId('sv'+i).textContent = byId('s'+i).value; drawPreview(); });
+  });
+}
+function buildTalents(){
+  const opts = '<option value="">（不选）</option>' + TALENTS.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  for (let k=0;k<3;k++){
+    byId('t'+k).innerHTML = opts;
+    byId('l'+k).innerHTML = [4,3,2,1].map(v=>`<option value="${v}">${'★'.repeat(v)}</option>`).join('');
+    byId('t'+k).addEventListener('change',drawPreview);
+    byId('l'+k).addEventListener('change',drawPreview);
+  }
+}
+
+function readForm(){
+  const stats = STAT_NAMES.map((n,i)=>Number(byId('s'+i).value));
+  const tags = [];
+  for (let k=0;k<3;k++){
+    const n = byId('t'+k).value;
+    if (n) tags.push([n, Number(byId('l'+k).value)]);
+  }
+  const birthRaw = byId('birth').value.trim();
+  return {
+    name: (byId('nm').value || '').trim() || '无名者',
+    female: byId('sex').value === '1',
+    role: (byId('role').value || '').trim() || '无业',
+    life: Math.min(120, Math.max(1, Number(byId('life').value) || 78)),
+    ageYears: Math.min(120, Math.max(0, Number(byId('age').value) || 30)),
+    place: (byId('place').value || '').trim(),
+    era: (byId('era').value || '').trim(),
+    birth: birthRaw === '' ? null : Math.round(Number(birthRaw)),
+    wish: (byId('wish').value || '').trim(),
+    stats, tags
+  };
+}
+
+/* ---------- 预览（仿卡面） ---------- */
+function radarSVG(values){
+  const cx = 118, cy = 96, R = 66, n = 6;
+  const pt = (i, r) => {
+    const a = -Math.PI/2 + i*Math.PI*2/n;
+    return [cx + Math.cos(a)*r, cy + Math.sin(a)*r];
+  };
+  const ring = (r,op) => {
+    const ps = [];
+    for (let i=0;i<n;i++){ const [x,y]=pt(i,r); ps.push(x.toFixed(1)+','+y.toFixed(1)); }
+    return `<polygon points="${ps.join(' ')}" fill="none" stroke="rgba(120,90,40,${op})" stroke-width="1"/>`;
+  };
+  const spokes = [];
+  for (let i=0;i<n;i++){ const [x,y]=pt(i,R); spokes.push(`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(120,90,40,.22)"/>`); }
+  const poly = [];
+  for (let i=0;i<n;i++){ const [x,y]=pt(i, R*Math.min(1, values[i]/240)); poly.push(x.toFixed(1)+','+y.toFixed(1)); }
+  const labels = [];
+  for (let i=0;i<n;i++){
+    const [x,y]=pt(i,R+17);
+    labels.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="#5a4a30" text-anchor="middle" dominant-baseline="middle">${STAT_NAMES[i]}</text>`);
+  }
+  return `<svg class="pv-radar" width="236" height="196" viewBox="0 0 236 196">${ring(R,.28)}${ring(R*.66,.18)}${ring(R*.33,.12)}${spokes.join('')}
+    <polygon points="${poly.join(' ')}" fill="rgba(123,94,167,.28)" stroke="#7b5ea7" stroke-width="1.6"/>
+    ${labels.join('')}</svg>`;
+}
+
+function drawPreview(p){
+  p = p || readForm();
+  const b = p.birth;
+  const birthTxt = (b === null || !Number.isFinite(b)) ? '—' : (b < 1 ? '公元前' + (1-b) + '年' : '公元' + b + '年');
+  const curYear = (b === null || !Number.isFinite(b)) ? '—' : '公元' + (b + p.ageYears) + '年';
+  const origin = [p.place, p.era].filter(Boolean).join(' · ') || '出身待定';
+  const remain = Math.max(0, p.life - p.ageYears);
+  const tags = (p.tags||[]).map(([n,lv])=>`<span class="t l${lv}">${esc(n)} ${'★'.repeat(lv)}</span>`).join('') || '<span class="t l1">无天赋</span>';
+  byId('preview').innerHTML = `
+    <div class="pv">
+      <div class="pv-portrait"><div class="face"></div><div class="hintline">头像导入游戏后生成</div><div class="meta">No. 00000000000</div></div>
+      <div class="pv-body">
+        <div class="pv-name"><span class="g">UR</span><span class="n">${esc(p.name)}</span><span class="s">180</span></div>
+        <p class="pv-origin">${birthTxt}出生 · ${esc(origin)}<br>${curYear} · ${p.female?'女':'男'} · ${esc(p.role)}</p>
+        ${p.wish?'<p class="pv-wish"><b>此时的愿望</b>「'+esc(p.wish)+'」</p>':''}
+        <div class="pv-life">
+          <span>抽到时<b>${p.ageYears}岁</b></span>
+          <span>还能活<b>${remain}年</b></span>
+          <span>一生寿命<b>${p.life}岁</b></span>
+        </div>
+        ${radarSVG(p.stats)}
+        <div class="pv-stats">${STAT_NAMES.map((n,i)=>`<span>${n}<b>${p.stats[i]}</b></span>`).join('')}</div>
+        <div class="pv-tags">${tags}</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- 生成 ---------- */
+function newId(){
+  const used = new Set(people.map(p=>p.id));
+  let id = 99900000001;
+  while (used.has(id)) id++;
+  return id;
+}
+function toRecord(p){
+  return {
+    id: p.id || newId(),
+    name: p.name,
+    female: !!p.female,
+    role: p.role,
+    life: Math.round(p.life * 12),
+    age: Math.round(p.ageYears * 12),
+    place: p.place || '',
+    nation: p.place || '',
+    era: p.era || '',
+    birth: Number.isFinite(p.birth) ? p.birth : null,
+    wish: p.wish || '',
+    attr: p.stats,
+    tags: p.tags,
+    made: Date.now()
+  };
+}
+byId('make').addEventListener('click',()=>{
+  const f = readForm();
+  if (!f.name) return msg('给人物起个名字', true);
+  const rec = editing ? Object.assign({}, editing, toRecord(f), {id: editing.id}) : toRecord(f);
+  const idx = people.findIndex(x=>x.id === rec.id);
+  if (idx >= 0) people[idx] = rec; else people.push(rec);
+  editing = null;
+  save(); renderList(); drawPreview(f);
+  msg('已加入列表，复制代码去游戏里导入');
+});
+
+byId('random').addEventListener('click',()=>{
+  byId('nm').value = pick(['阿七','林小满','陈九','苏晚','周野','何一一','程迟','白朴','顾南','沈冬']);
+  byId('role').value = pick(['说书人','木匠','记账人','夜巡','画师','摆渡人','药铺学徒','教书先生','铁匠','更夫']);
+  byId('sex').value = Math.random() < .5 ? '0' : '1';
+  byId('life').value = 55 + Math.floor(Math.random()*45);
+  const age = 18 + Math.floor(Math.random()*40);
+  byId('age').value = age;
+  byId('place').value = pick(PLACES);
+  byId('era').value = pick(ERAS);
+  byId('birth').value = 2026 - age - Math.floor(Math.random()*40);
+  byId('wish').value = pick(['想攒够钱去南方看看','想把师父的手艺学到手','想再见到那年的人','想让村里通上电','想写一本没人看过的书','想把这间铺子撑下去']);
+  STAT_NAMES.forEach((n,i)=>{
+    const v = 60 + Math.floor(Math.random()*160);
+    byId('s'+i).value = v; byId('sv'+i).textContent = v;
+  });
+  const pool = TALENTS.slice();
+  for (let k=0;k<3;k++){
+    const i = Math.floor(Math.random()*pool.length);
+    byId('t'+k).value = k === 2 && Math.random() < .4 ? '' : pool.splice(i,1)[0];
+    byId('l'+k).value = [4,3,3,2][k];
+  }
+  drawPreview();
+  msg('随机好了，可以直接生成');
+});
+
+/* ---------- 列表 ---------- */
+function renderList(){
+  const box = byId('list');
+  if (!people.length){ box.innerHTML = '<div class="empty">还没有捏人</div>'; return; }
+  box.innerHTML = people.map(p=>`
+    <div class="item">
+      <div class="info"><b>${esc(p.name)}</b><span>${esc(p.role)} · ${p.female?'女':'男'} · ${Math.round(p.life/12)} 岁 · ${esc([p.place,p.era].filter(Boolean).join(' ')||'—')}</span></div>
+      <button type="button" data-act="copy" data-id="${p.id}">代码</button>
+      <button type="button" data-act="edit" data-id="${p.id}">改</button>
+      <button type="button" data-act="del" data-id="${p.id}">删</button>
+    </div>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const p = people.find(x=>String(x.id) === b.dataset.id);
+    if (!p) return;
+    if (b.dataset.act === 'copy'){ copyText(codeOf([p]), '代码已复制'); }
+    if (b.dataset.act === 'edit'){
+      editing = p;
+      byId('nm').value = p.name; byId('sex').value = p.female ? '1' : '0';
+      byId('role').value = p.role; byId('life').value = Math.round(p.life/12);
+      byId('age').value = Math.round(p.age/12);
+      byId('place').value = p.place || ''; byId('era').value = p.era || '';
+      byId('birth').value = (p.birth === null || p.birth === undefined || !Number.isFinite(p.birth)) ? '' : p.birth;
+      byId('wish').value = p.wish || '';
+      p.attr.forEach((v,i)=>{ byId('s'+i).value = v; byId('sv'+i).textContent = v; });
+      for (let k=0;k<3;k++){
+        const t = (p.tags||[])[k];
+        byId('t'+k).value = t ? t[0] : '';
+        byId('l'+k).value = t ? t[1] : 3;
+      }
+      drawPreview(); msg('已载入表单，改完点「生成这张卡」');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    if (b.dataset.act === 'del'){
+      if (!confirm('删掉「' + p.name + '」？游戏里已导入的那张要另外删。')) return;
+      people = people.filter(x=>x.id !== p.id); save(); renderList(); msg('已删除');
+    }
+  }));
+}
+
+function codeOf(list){ return b64u(JSON.stringify({v:1, p:list})); }
+async function copyText(text, okMsg){
+  try { await navigator.clipboard.writeText(text); msg(okMsg || '已复制'); }
+  catch(e){
+    byId('imp').value = text; byId('imp').select();
+    try{ document.execCommand('copy'); msg(okMsg ? okMsg + '（已放进下面的框）' : '已放进下面的框'); }
+    catch(_){ msg('浏览器不让复制，代码已放进下面的框，手动选中复制', true); }
+  }
+}
+byId('copyAll').addEventListener('click',()=>{
+  if (!people.length) return msg('列表是空的', true);
+  copyText(codeOf(people), '全部人物的代码已复制');
+});
+byId('dl').addEventListener('click',()=>{
+  if (!people.length) return msg('列表是空的', true);
+  const blob = new Blob([JSON.stringify({v:1,p:people},null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '自制人物.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  msg('已下载 JSON');
+});
+
+/* ---------- 导入 ---------- */
+function ingest(text){
+  text = String(text||'').trim();
+  if (!text) throw new Error('空内容');
+  if (text.indexOf('#s=') >= 0) throw new Error('这是游戏存档链接，不是人物代码');
+  let obj;
+  try { obj = JSON.parse(text); }
+  catch(e){ try { obj = JSON.parse(unb64u(text)); } catch(e2){ throw new Error('看不懂这段代码'); } }
+  const list = Array.isArray(obj) ? obj : obj.p;
+  if (!Array.isArray(list) || !list.length) throw new Error('代码里没有人物');
+  let added = 0;
+  list.forEach(p=>{
+    if (!p || !p.name) return;
+    const rec = {
+      id: Number(p.id) || newId(),
+      name: String(p.name).slice(0,12),
+      female: !!p.female,
+      role: String(p.role || '无业').slice(0,10),
+      life: Math.min(1440, Math.max(12, Number(p.life) || 936)),
+      age: Math.min(1440, Math.max(0, Number(p.age) || 360)),
+      place: p.place ? String(p.place).slice(0,12) : '',
+      nation: p.nation ? String(p.nation).slice(0,12) : (p.place ? String(p.place).slice(0,12) : ''),
+      era: p.era ? String(p.era).slice(0,12) : '',
+      birth: (p.birth === null || p.birth === undefined || p.birth === '') ? null : Math.round(Number(p.birth)),
+      wish: p.wish ? String(p.wish).slice(0,40) : '',
+      attr: Array.isArray(p.attr) && p.attr.length >= 6 ? p.attr.slice(0,6).map(v=>Number(v)||0) : DEFAULT_STATS.slice(),
+      tags: Array.isArray(p.tags) ? p.tags.filter(t=>Array.isArray(t) && t[0]).slice(0,3).map(t=>[String(t[0]), Number(t[1])||3]) : [],
+      made: Date.now()
+    };
+    if (people.some(x=>x.id === rec.id)) rec.id = newId();
+    people.push(rec); added++;
+  });
+  save(); renderList();
+  return added;
+}
+byId('impBtn').addEventListener('click',()=>{
+  try { const n = ingest(byId('imp').value); msg2('导入 ' + n + ' 个人物'); byId('imp').value = ''; }
+  catch(e){ msg2('导入失败：' + e.message, true); }
+});
+byId('impFile').addEventListener('click',()=>byId('file').click());
+byId('file').addEventListener('change', async e=>{
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { const n = ingest(await f.text()); msg2('从文件导入 ' + n + ' 个人物'); }
+  catch(err){ msg2('导入失败：' + err.message, true); }
+  e.target.value = '';
+});
+
+function msg(s, err){ const el = byId('msg'); el.textContent = s; el.classList.toggle('err', !!err); }
+function msg2(s, err){ const el = byId('msg2'); el.textContent = s; el.classList.toggle('err', !!err); }
+
+['place','era','birth','wish'].forEach(id=>byId(id).addEventListener('input',()=>drawPreview()));
+byId('nm').addEventListener('input',()=>drawPreview());
+byId('role').addEventListener('input',()=>drawPreview());
+byId('sex').addEventListener('change',()=>drawPreview());
+byId('life').addEventListener('input',()=>drawPreview());
+byId('age').addEventListener('input',()=>drawPreview());
+
+buildStats(); buildTalents(); drawPreview(); renderList();
+</script>
+</body>
+</html>
